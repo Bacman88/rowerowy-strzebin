@@ -89,7 +89,7 @@
 <p class="hint" style="margin-top:0">Wersja 23 • oznaczenie samego miejsca (np. torfowisko, źródło, łąka, zabytek) – tam, gdzie miejsce nie ma jeszcze żadnej tablicy. Te same kolory, piktogramy i krój co na drogowskazach.</p>
 <div class="fields">
 <div class="field"><label for="pmCat">Typ / kolor</label><select id="pmCat"><option value="green" selected>Zielona – przyroda i szlaki</option><option value="brown">Brązowa – zabytki i kultura</option><option value="blue">Niebieska – miejscowości</option><option value="gray">Grafitowa – infrastruktura</option><option value="orange">Pomarańczowa – sport i rekreacja</option><option value="red">Ciemnoczerwona – gastronomia</option></select></div>
-<div class="field"><label for="pmSize">Wymiar</label><select id="pmSize"><option value="600x200">600 × 200 mm</option><option value="800x200" selected>800 × 200 mm</option><option value="800x300">800 × 300 mm</option></select></div>
+<div class="field"><label for="pmSize">Wymiar</label><select id="pmSize"><option value="autox200" selected>Dopasowana do napisu – wys. 200 mm</option><option value="autox300">Dopasowana do napisu – wys. 300 mm</option><option value="600x200">600 × 200 mm</option><option value="800x200">800 × 200 mm</option><option value="800x300">800 × 300 mm</option></select></div>
 <div class="field"><label for="pmPlate">Rodzaj płyty</label><select id="pmPlate"><option value="roundrect" selected>Prostokątna z zaokrąglonymi rogami</option><option value="rect">Prostokątna</option></select></div>
 <div class="field"><label for="pmIcon">Piktogram</label><select id="pmIcon"></select></div>
 <div class="field"><label for="pmN1">Nazwa – linia 1</label><input id="pmN1" value="Torfowisko"></div>
@@ -408,11 +408,15 @@ populateIcons();applyUiMode();render();
 const PM_TEXT='#3b4740';
 function pmMeasure(txt,fs){const c=pmMeasure.c||(pmMeasure.c=document.createElement('canvas').getContext('2d'));c.font=`600 ${fs}px ${fontFamily}`;return c.measureText(txt).width;}
 function placeSvg(o,measure=pmMeasure){
- const W=o.W,H=o.H,prim=PALETTE[o.cat]||PALETTE.green,rr=o.plate==='roundrect';
+ const H=o.H,prim=PALETTE[o.cat]||PALETTE.green,rr=o.plate==='roundrect';
  const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
  const ic=o.icon&&o.icon!=='none'?(H===200?96:140):0,ix=44,iy=(H-ic)/2;
- const x0=ic?ix+ic+30:44,avail=W-17-28-x0;
+ const x0=ic?ix+ic+30:44;
  const names=[o.n1,o.n2].map(t=>(t||'').trim()).filter(Boolean),sub=(o.sub||'').trim();
+ // „dopasowana do napisu”: szerokość = treść + marginesy (po prawej tyle co po lewej od piktogramu), zaokrąglona w górę do 50 mm, 400–1100 mm
+ let W=o.W;if(!W){const f0=names.length>1?(H===200?46:58):(H===200?60:72),s0=H===200?28:34;
+  const tw=Math.max(...names.map(t=>measure(t,f0)),sub?measure(sub,s0):0);W=Math.min(1100,Math.max(400,Math.ceil((x0+tw+44)/50)*50));}
+ const avail=W-17-28-x0;
  let fs=names.length>1?(H===200?46:58):(H===200?60:72);while(fs>30&&Math.max(...names.map(t=>measure(t,fs)))>avail)fs-=1;
  let ss=H===200?28:34;while(sub&&ss>18&&measure(sub,ss)>avail)ss-=1;
  const lh=fs*1.12,total=names.length*lh+(sub?10+ss*1.15:0);let y=(H-total)/2;
@@ -425,8 +429,8 @@ function placeSvg(o,measure=pmMeasure){
  if(sub){y+=10;out+=`<text x="${x0}" y="${(y+ss*0.82).toFixed(2)}" font-size="${ss}" font-family="${fontFamily}" font-weight="600" fill="${PM_TEXT}">${esc(sub)}</text>`;}
  return out+'</svg>';
 }
-function pmOpts(){const [W,H]=$('pmSize').value.split('x').map(Number);return {W,H,cat:$('pmCat').value,plate:$('pmPlate').value,icon:$('pmIcon').value,n1:$('pmN1').value,n2:$('pmN2').value,sub:$('pmSub').value};}
-function renderPlace(){const o=pmOpts();$('previewMiejsce').innerHTML=placeSvg(o).replace(`width="${o.W}mm" height="${o.H}mm"`,`width="100%" style="max-width:${o.W*0.9}px;height:auto"`);}
+function pmOpts(){const [w_,h_]=$('pmSize').value.split('x'),W=w_==='auto'?0:Number(w_),H=Number(h_);return {W,H,cat:$('pmCat').value,plate:$('pmPlate').value,icon:$('pmIcon').value,n1:$('pmN1').value,n2:$('pmN2').value,sub:$('pmSub').value};}
+function renderPlace(){const o=pmOpts(),s=placeSvg(o),W=+s.match(/viewBox="0 0 (\d+)/)[1];$('previewMiejsce').innerHTML=s.replace(/width="\d+mm" height="\d+mm"/,`width="100%" style="max-width:${W*0.9}px;height:auto"`)+`<p class="hint" style="margin:8px 0 0">Wymiar: ${W} × ${o.H} mm</p>`;}
 $('pmIcon').innerHTML=ICON_OPTIONS.map(([v,t])=>`<option value="${v}"${v==='tree'?' selected':''}>${t}</option>`).join('');
 for(const id of ['pmCat','pmSize','pmPlate','pmIcon','pmN1','pmN2','pmSub'])$(id).addEventListener('input',renderPlace);
 $('pmSave').addEventListener('click',()=>{const o=pmOpts();downloadSvg('tabliczka_miejsca_'+((o.n1+' '+o.n2).trim()||'miejsce').replace(/[^\p{L}\p{N}]+/gu,'_')+'.svg','<?xml version="1.0" encoding="UTF-8"?>\n'+placeSvg(o));});
