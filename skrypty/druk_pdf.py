@@ -78,6 +78,10 @@ R1 = {k for k in TR[0]["seq"] if isinstance(k, int)}
 e1 = [p for p in DP["posts"] if p["pole"] != "opcjonalny" or p["nr"] in R1]
 e2 = [p for p in DP["posts"] if p not in e1]
 E1, E2, ALL = cost(e1), cost(e2), cost(DP["posts"])
+# 4.12.2026: tabliczki oznaczające miejsca przyrodnicze (skrypty/tabliczki_miejsc.py) – każda na nowym słupku
+import os as _os
+NTM = len(json.load(open(f"{O}/tabliczki_miejsc/manifest.json"))) if _os.path.exists(f"{O}/tabliczki_miejsc/manifest.json") else 0
+KTM = [(NTM * (280 + 30 + a), NTM * (280 + 30 + b)) for a, b in VAR]; ALLT = [(ALL[i][0] + KTM[i][0], ALL[i][1] + KTM[i][1]) for i in range(3)]
 NPOST = len(DP["posts"]); NPL = sum(np_(p) for p in DP["posts"]); NE1 = sum(np_(p) for p in e1)
 NEX1 = sum(1 for p in e1 if not needpole(p))
 lo_hi = lambda v: f"{f1(v[0][0])}–{f1(v[2][1])} tys. zł"
@@ -94,7 +98,8 @@ SLOW = ['', 'jedną', 'dwie', 'trzy', 'cztery', 'pięć', 'sześć', 'siedem', '
 st = [Paragraph("SOŁECTWO STRZEBIŃ · GMINA KOSZĘCIN", KICK), Paragraph("HUB rowerowy Strzebiń", H1),
       Paragraph("Koncepcja oznakowania tras rowerowych wokół Strzebinia – wersja skrócona", SUB)]
 st.append(ramka([Paragraph("W SKRÓCIE", BOXH)] + bullets([
-    f"<b>{NPOST} węzłów z numerami i {NPL} tabliczek kierunkowych</b> – nazwa miejscowości lub miejsca, odległość po drogach i strzałka.",
+    f"<b>{NPOST} węzłów z numerami i {NPL} tabliczek kierunkowych</b> – nazwa miejscowości lub miejsca, odległość po drogach i strzałka"
+    + (f"; do tego {NTM} tabliczki z nazwą miejsc przyrodniczych (bez strzałki)." if NTM else "."),
     f"<b>{len(TR)} tras pokazowych, razem ok. {km(KM_SIEC)} km</b> – istniejącymi drogami, do Koszęcina, Kalet, Boronowa, Łaz, Psar, Babienicy, Drutarni i Sośnicy.",
     f"<b>Rowerowa obwodnica DW 906 – {km(T1['km'])} km</b> z Sośnicy przez Piasek, Bukowiec i Strzebiń do Prądów bocznymi ulicami i drogami leśnymi; "
     f"jezdnią drogi wojewódzkiej tylko ok. {T1['dw'] * 1000:.0f} m.",
@@ -166,8 +171,10 @@ cw = (W - 62 * mm) / 3
 st.append(table([["", "Wariant A – ekonomiczny", "Wariant B – standard", "Wariant C – najtrwalszy"],
                  [f"<b>Etap 1</b> – Strzebiń i obwodnica DW 906 ({len(e1)} słupków, {NE1} tabliczek)", *map(rng, E1)],
                  [f"<b>Etap 2</b> – trasy leśne i uzupełnienia ({len(e2)} słupków, {NPL - NE1} tabliczek)", *map(rng, E2)],
-                 [f"Razem ({NPOST} słupków, {NPL} tabliczek)", *map(rng, ALL)]],
-                [62 * mm, cw, cw, cw], bold_rows=(3,)))
+                 [f"Razem drogowskazy ({NPOST} słupków, {NPL} tabliczek)", *map(rng, ALL)]]
+                + ([[f"Tabliczki oznaczające miejsca przyrodnicze ({NTM} szt. ze słupkami)", *map(rng, KTM)],
+                    [f"Razem ({NPOST + NTM} słupków, {NPL + NTM} tabliczek)", *map(rng, ALLT)]] if NTM else []),
+                [62 * mm, cw, cw, cw], bold_rows=(5,) if NTM else (3,)))
 st.append(Spacer(1, 4))
 st += bullets([
     f"<b>A</b> – dibond, prostokąt z nadrukiem UV, ok. 3–5 lat ({VAR[0][0]}–{VAR[0][1]} zł za tabliczkę); "
