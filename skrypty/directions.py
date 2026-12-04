@@ -287,6 +287,25 @@ for ex in EXTRA:
         extra_plates.setdefault(nr, []).append(dict(name=ex["name"], km=round(km, 1), deg=round(bearing(path)), path=path,
                                                     cat=ex["cat"], icon=ex["icon"], poi=True, why="dodane przez Bartosza"))
         print("EXTRA", ex["name"], "-> słupek", nr, round(km, 2), "km, kier.", round(bearing(path)))
+# 4.12.2026 (Bartosz): drogowskazy do szlaków LGD z projektu TRASA i do Liswarciańskiego – zielone tabliczki „szlaki”,
+# cel = najbliższy (po drogach, z preferencją dobrych nawierzchni) punkt samego szlaku; słupki wybrane wg odległości po drogach
+SZL_TAB = [("Czarno-Biały Śląsk", "Czarno-Biały Śląsk", [36, 37, 23]),   # 9 pominięty – ma już 5 tabliczek, 23 stoi obok
+           ("Mała Panew", "Mała Panew", [4]),
+           ("Liswarciański Szlak Rowerowy", "Szlak Liswarciański", [49, 12])]
+_parts = lambda g: g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]
+for osm_name, label, nrs in SZL_TAB:
+    ms = [LineString([P(*c) for c in part]) for f in osm if f["properties"].get("route") == "bicycle" and f["properties"].get("name") == osm_name
+          for part in _parts(f["geometry"]) if len(part) >= 2]
+    if not ms: print("UWAGA: brak szlaku", osm_name, "w danych OSM"); continue
+    t_ = STRtree(ms); tnodes = {n for n, (x, y) in zip(nodes, nxy) if t_.query(Point(x, y).buffer(12), predicate="intersects").size}
+    for nr in nrs:
+        cost, paths = nx.single_source_dijkstra(G, post_node[nr], weight="c")
+        tgt = min((n for n in tnodes if n in cost), key=lambda n: cost[n], default=None)
+        if tgt is None: continue
+        path = paths[tgt]; km = sum(G[a][b]["w"] for a, b in zip(path, path[1:])) / 1000
+        extra_plates.setdefault(nr, []).append(dict(name=label, km=round(km, 1), deg=round(bearing(path)), path=path,
+                                                    cat="green", icon="route", poi=True, szlak=True, why="szlak LGD / dojazd do szlaku"))
+        print("SZLAK", label, "-> słupek", nr, round(km, 2), "km, kier.", round(bearing(path)))
 D.setdefault("pois", []).extend([{k: v for k, v in ex.items() if k != "posts"} | {"posts": ex["posts"]} for ex in EXTRA])
 
 # rebuild plates: proposed villages + kept Leśno Rajza / POI plates

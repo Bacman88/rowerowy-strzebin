@@ -46,7 +46,7 @@
     const d = document.createElement('div'); d.className = 'moff-w'; el.prepend(d); mapaOfflinePanel();
   }, 0);
   // ===================== wyszukiwanie celu =====================
-  const CELE = (H.cele || []).filter(c => !/Rajza|Liswarcia/.test(c.n)).map(c => ({n: c.n, s: c.cat === 'blue' ? 'Miejscowość' : 'Cel z drogowskazów', lat: c.lat, lon: c.lon, typ: 'm'}))
+  const CELE = (H.cele || []).filter(c => !/Rajza|Liswarcia|Czarno-Biały|Mała Panew/.test(c.n)).map(c => ({n: c.n, s: c.cat === 'blue' ? 'Miejscowość' : 'Cel z drogowskazów', lat: c.lat, lon: c.lon, typ: 'm'}))
     .concat(((window.JEDZ && JEDZ.szlaki) || []).map(s => ({n: s.n, s: 'szlak rowerowy – najbliższy wjazd', typ: 'm', szlak: s.n})));
   const MIEJSCOWOSCI = (H.cele || []).filter(c => c.cat === 'blue');
   const najblizszaMiejscowosc = p => { let b = null, bd = Infinity; for (const c of MIEJSCOWOSCI) { const d = dist(p, [c.lat, c.lon]); if (d < bd) { bd = d; b = c.n; } } return b; };
@@ -98,12 +98,15 @@
   }
   $('szukaj').addEventListener('input', e => pokazWyniki(szukaj(e.target.value)));
   $('szukaj').addEventListener('keydown', e => { if (e.key === 'Enter') { const w = szukaj(e.target.value); if (w[0]) { if (w[0].szlak) doSzlaku(w[0].szlak); else ustawCel(celXY(w[0]), w[0].n, w[0].s); } } });
-  const SZYBKIE = [['Strzebiń', ''], ['Bukowiec', ''], ['Koszęcin', ''], ['Kalety', ''], ['Boronów', ''], ['Leśno Rajza', 'g'], ['Stacja napraw', 's']];
+  const SZYBKIE = [['Strzebiń', ''], ['Bukowiec', ''], ['Koszęcin', ''], ['Kalety', ''], ['Boronów', ''], ['Stacja napraw', 's']];
+  // 4.12.2026: szlaki (Leśno Rajza, Liswarciański, szlaki LGD) – prowadzi do najbliższego wjazdu na szlak
+  const SZL = (window.JEDZ && JEDZ.szlaki) || [];
+  $('szlaki-chipy').innerHTML = SZL.map((s, i) => `<button type="button" data-i="${i}"><i style="background:${s.c || '#1E6B3A'}"></i>${s.n}</button>`).join('');
+  $('szlaki-chipy').querySelectorAll('button').forEach(b => b.onclick = () => doSzlaku(SZL[+b.dataset.i].n));
   $('chipy').innerHTML = SZYBKIE.map(([n, c]) => `<button type="button" class="${c}">${n}</button>`).join('');
   $('chipy').querySelectorAll('button').forEach(b => b.onclick = () => {
     const n = b.textContent;
     if (n === 'Stacja napraw') { const s = (H.places || []).filter(p => p.typ === 'stacja'); const ja = stan.start || [50.616, 18.897]; s.sort((a, c) => dist(ja, [a.lat, a.lon]) - dist(ja, [c.lat, c.lon])); if (s[0]) ustawCel([s[0].lat, s[0].lon], 'Stacja napraw rowerów', s[0].opis || ''); return; }
-    if (n === 'Leśno Rajza') return doSzlaku('Leśno Rajza');
     const c = (H.cele || []).find(c => c.n === n); if (c) ustawCel([c.lat, c.lon], c.n, 'Miejscowość');
   });
   // ---- miejsca (POI): stałe z data.js + zatwierdzone z mapy wspólnej (api/miejsca.php) z poprawkami administratora
@@ -184,7 +187,7 @@
     for (const [m, i] of wid) L.marker([m.lat, m.lon], {icon: MJ.icon(m), title: m.nazwa || MJ.TYP[m.typ].n, zIndexOffset: 100})
       .bindPopup(() => MJ.popup(m).replace(/<\/div>\s*$/, '') + (stan.jazda ? '' : `<button type="button" class="jt" data-i="${i}">Jedź tutaj</button>`) + '</div>', {maxWidth: 260}).addTo(poiL);
   };
-  // nawigacja do szlaku (Leśno Rajza, Liswarciański): kilka najbliższych punktów szlaku (co najmniej 400 m od siebie),
+  // nawigacja do szlaku (Leśno Rajza, Liswarciański, Czarno-Biały Śląsk, Mała Panew): kilka najbliższych punktów szlaku (co najmniej 400 m od siebie),
   // dla każdego trasa po drogach – wybieramy najkrótszą, czyli najbliższe miejsce, w którym naprawdę wjedziesz na szlak
   function doSzlaku(nazwa) {
     const sz = ((window.JEDZ && JEDZ.szlaki) || []).find(s => s.n === nazwa); if (!sz) return;
@@ -248,6 +251,15 @@
     mapaUstaw(mapaOffline);
     // drogi rowerowe i szerokie chodniki wzdłuż DW – pod trasą
     if (window.INFRA) { map.createPane('infra').style.zIndex = 380; INFRA.warstwa(L, {pane: 'infra', gr: 4}).addTo(map); }
+    // 4.12.2026: szlaki rowerowe (Leśno Rajza, Liswarciański, Czarno-Biały Śląsk, Mała Panew) – cienka przerywana linia w kolorze znaków,
+    // po dotknięciu nazwa i „Jedź do szlaku”
+    if (window.JEDZ && JEDZ.szlaki) {
+      map.createPane('szlaki').style.zIndex = 385;
+      JEDZ.szlaki.forEach(s => s.linie.forEach(ll => L.polyline(ll, {pane: 'szlaki', color: s.c || '#1E6B3A', weight: 3.5, opacity: .75, dashArray: '9 6', lineCap: 'round'})
+        .bindPopup(() => { const d = document.createElement('div'); d.className = 'mjp'; d.innerHTML = `<b>${s.n}</b><br><small>szlak rowerowy</small><br>`;
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'jt'; b.textContent = 'Jedź do szlaku'; b.onclick = () => { map.closePopup(); doSzlaku(s.n); };
+          if (!stan.jazda) d.appendChild(b); return d; }, {maxWidth: 220}).addTo(map)));
+    }
     warstwa = L.layerGroup().addTo(map);
     map.on('dragstart', () => { if (stan.jazda) { sledz = false; $('b-srodek').classList.remove('hide'); } });
     // obrót „zablokowany” kompasem: mapy nie da się przesunąć, ale da się ją przybliżać/oddalać (wokół Twojej pozycji);

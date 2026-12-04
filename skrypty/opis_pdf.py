@@ -112,8 +112,9 @@ box = [Paragraph("W SKRÓCIE", BOXH)] + [Paragraph(t, BOX, bulletText="•") for
 bt = Table([[box]], colWidths=[W]); bt.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), GREEN), ("LEFTPADDING", (0, 0), (-1, -1), 12),
     ("RIGHTPADDING", (0, 0), (-1, -1), 12), ("TOPPADDING", (0, 0), (-1, -1), 10), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)])); jasna(bt)
 st.append(bt); st.append(Spacer(1, 8))
-st.append(Paragraph("Strzebiń jest ze wszystkich stron otoczony szlakami rowerowymi – od południa Leśno Rajza, od północy Liswarciański Szlak Rowerowy – "
-                    "i w naturalny sposób stał się miejscem, w którym te trasy się spotykają. Proponuję ten HUB oznakować prostymi tabliczkami "
+st.append(Paragraph("Strzebiń jest ze wszystkich stron otoczony szlakami rowerowymi – od południa Leśno Rajza i Mała Panew, od zachodu Czarno-Biały Śląsk "
+                    "(szlaki LGD z projektu TRASA), od północy Liswarciański Szlak Rowerowy – ale żaden z nich nie prowadzi przez samą wieś. "
+                    "Strzebiń może być miejscem, które je łączy. Proponuję ten HUB oznakować prostymi tabliczkami "
                     "kierunkowymi dla rowerzystów: nazwa miejscowości lub miejsca, odległość i strzałka.", LEAD))
 import glob as _gb
 plates = ["S17_T1", "S17_T4", "S27_T4", "S09_T4", "S21_T4"]   # przykłady (strzałka i długość z bieżącej przebudowy)
@@ -232,7 +233,7 @@ st.append(table([
     ["Etap 2 – trasy leśne i uzupełnienia", f"{NOPT} lokalizacji: {NFOR} w lasach Nadleśnictwa Koszęcin oraz {len(o_gm)} dodatkowych na terenie gminy; {NPL - NE1} tabliczek"],
     ["Tabliczki", f"razem {NPL} tabliczek 800 × 200 mm, dibond z drukiem dwustronnym"],
     ["Odległości", "liczone po drogach, z preferencją dróg utwardzonych i odcinków sprawdzonych w terenie; kierunki przejrzane ręcznie słupek po słupku"],
-    ["Połączenia ze szlakami", "Prądy → Leśno Rajza (ok. 2,3 km), Łazy → Liswarciański Szlak Rowerowy (ok. 1,8 km)"],
+    ["Połączenia ze szlakami", "Prądy → Leśno Rajza (ok. 2,3 km), Łazy → Liswarciański Szlak Rowerowy (ok. 1,8 km); tabliczki do szlaków LGD z projektu TRASA: Czarno-Biały Śląsk (słupki 23, 36, 37 – 0,8–1,5 km) i Mała Panew (słupek 4 w Kaletach – 1,8 km) oraz do Szlaku Liswarciańskiego (słupki 12 i 49 w Łazach)"],
     ["Stan dróg", "ok. 18 km zmierzonych w terenie; 8 odcinków (2,2 km) średniej lub złej jakości; mapa dróg do sprawdzenia"],
     ["Cele lokalne", "kościoły św. Krzyża i św. Trójcy, pomnik J. Ligonia, kapliczka w Łazach, Piekarniok, GOSiR, boisko w Strzebiniu, planowane stacje napraw rowerów (fundusz sołecki 2027; przy boisku także WC); gastronomia – przykładowo (Zagroda u Czesi, Baza, Bistro Moderno; na mapach także Beczka i Pod Pałacem w Koszęcinie, restauracje w Piasku i Sośnicy)"],
 ], [44 * mm, W - 44 * mm]))

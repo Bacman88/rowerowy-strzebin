@@ -113,10 +113,13 @@ R = R + R_OSM
 LINIE += [{"typ": "rower", "osm": 1, "ll": ln} for ln in OSMR]
 
 # 16.11.2026: szlaki rowerowe z OSM (Leśno Rajza, Liswarciański) – nawigacja „do szlaku” prowadzi do najbliższego punktu samego szlaku
+# 4.12.2026 (Bartosz): także szlaki LGD z projektu TRASA – Czarno-Biały Śląsk i Mała Panew; kolory jak na znakach w terenie (OSM colour)
+SZL_NAZWY = {"Leśno Rajza": "Leśno Rajza", "Liswarciański Szlak Rowerowy": "Szlak Liswarciański", "Czarno-Biały Śląsk": "Czarno-Biały Śląsk", "Mała Panew": "Mała Panew"}
+SZL_KOL = {"green": "#1E6B3A", "blue": "#1d4ed8", "red": "#c62828"}
 SZLAKI = []
 for f in json.load(open("../dane/osm2_clean.geojson"))["features"]:
     p = f["properties"]; nz = p.get("name") or ""
-    if p.get("route") != "bicycle" or not (p.get("ref") == "LR" or "Liswarcia" in nz): continue
+    if p.get("route") != "bicycle" or nz not in SZL_NAZWY: continue
     g = f["geometry"]; parts = g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]
     linie = []
     for part in parts:
@@ -124,7 +127,9 @@ for f in json.load(open("../dane/osm2_clean.geojson"))["features"]:
         for lon, lat in part:   # co ~40 m wystarczy do szukania najbliższego punktu
             if not ln or math.dist(xy(lat, lon), xy(*ln[-1])) > 40: ln.append([round(lat, 5), round(lon, 5)])
         if len(ln) > 1: linie.append(ln)
-    SZLAKI.append({"n": "Leśno Rajza" if p.get("ref") == "LR" else "Liswarciański Szlak Rowerowy", "linie": linie})
+    SZLAKI.append({"n": SZL_NAZWY[nz], "c": SZL_KOL.get(p.get("colour"), "#1E6B3A"), "linie": linie})
+SZLAKI.sort(key=lambda s: list(SZL_NAZWY.values()).index(s["n"]))
+print("szlaki:", [s["n"] for s in SZLAKI])
 
 # 16.11.2026 (Bartosz): drogi rowerowe od razu jako „dobra” (zielone na mapie stanu dróg, jak po ręcznym sprawdzeniu) –
 # tylko tam, gdzie nie ma ręcznej oceny; ocena mieszkańców z mapy wspólnej i tak ma pierwszeństwo

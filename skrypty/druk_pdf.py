@@ -102,8 +102,9 @@ st.append(ramka([Paragraph("W SKRÓCIE", BOXH)] + bullets([
     f"<b>Etap 2 – trasy leśne z Nadleśnictwem Koszęcin: {lo_hi(E2)}</b>.",
 ], ParagraphStyle("bb", parent=BUL, spaceAfter=3.5)), W))
 st.append(Spacer(1, 9))
-st.append(Paragraph("Strzebiń jest ze wszystkich stron otoczony szlakami rowerowymi – od południa Leśno Rajza, od północy Liswarciański Szlak Rowerowy – "
-                    "i w naturalny sposób stał się miejscem, w którym te trasy się spotykają. Proponuję ten HUB oznakować prostymi tabliczkami "
+st.append(Paragraph("Strzebiń jest ze wszystkich stron otoczony szlakami rowerowymi – od południa Leśno Rajza i Mała Panew, od zachodu Czarno-Biały Śląsk "
+                    "(szlaki LGD z projektu TRASA), od północy Liswarciański Szlak Rowerowy – ale żaden z nich nie prowadzi przez samą wieś. "
+                    "Strzebiń może być miejscem, które je łączy. Proponuję ten HUB oznakować prostymi tabliczkami "
                     "kierunkowymi dla rowerzystów.", LEAD))
 st.append(Paragraph("Czym jest projekt", H2))
 st.append(Paragraph("<b>Lokalnym systemem informacji kierunkowej dla rowerzystów</b> – drogowskazami w miejscach, gdzie trzeba wybrać kierunek jazdy. "
