@@ -95,6 +95,10 @@ o_gm = [p for p in o_gm if p["nr"] not in R1]; o_K = [p for p in o_K if p["nr"] 
 KG, KK, KB = cost(o_gm), cost(o_K), cost(o_B)
 e1 = core + r1_opt; NE1 = sum(np_(p) for p in e1); NOPT = NPOST - len(e1); NFOR = len(o_K) + len(o_B); NGEX = sum(1 for p in o_gm if p.get("slup_jest"))
 E1 = add_(K1, K2, KD); E2 = add_(KG, KK, KB); ALL = add_(K1, K2, KD, KG, KK, KB)
+# 4.12.2026: tabliczki oznaczające miejsca przyrodnicze (bez strzałki, skrypty/tabliczki_miejsc.py) – każda na nowym słupku, jednostronna jak drogowskaz
+_TM = json.load(open(f"{O}/tabliczki_miejsc/manifest.json")) if __import__('os').path.exists(f"{O}/tabliczki_miejsc/manifest.json") else []
+NTM = len(_TM); KTM = [(NTM * (280 + 30 + a), NTM * (280 + 30 + b)) for a, b in VAR]
+ALL_TM = [(ALL[i][0] + KTM[i][0], ALL[i][1] + KTM[i][1]) for i in range(3)]
 r1n = lambda ps: ", ".join(str(p["nr"]) for p in sorted(ps, key=lambda p: p["nr"]))
 lo_hi = lambda v: f"{f1(v[0][0])}–{f1(v[2][1])} tys. zł"     # od wariantu A min do wariantu C max
 T1 = TR[0]; km = lambda v: f"{v:.1f}".replace(".", ",")
@@ -121,7 +125,7 @@ plates = ["S17_T1", "S17_T4", "S27_T4", "S09_T4", "S21_T4"]   # przykłady (strz
 pw = (W - 6 * mm) / 2
 imgs = [Image(sorted(_gb.glob(f"{O}/tabliczki/png/{p}_*.png"))[0], width=pw, height=pw / 4) for p in plates]
 grid = Table([[imgs[0], imgs[1]], [imgs[2], imgs[3]], [imgs[4], Paragraph("Przykładowe tabliczki 800 × 200 mm (wzór „HUB Strzebiń”): "
-              "niebieskie – miejscowości, zielone – szlaki, brązowe – historia i kultura, grafitowe – infrastruktura, pomarańczowe – sport, czerwone – gastronomia.", SMALL)]],
+              "niebieskie – miejscowości, zielone – szlaki i przyroda, brązowe – historia i kultura, grafitowe – infrastruktura, pomarańczowe – sport, czerwone – gastronomia.", SMALL)]],
              colWidths=[pw + 3 * mm, pw + 3 * mm])
 grid.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
 st.append(grid)
@@ -235,6 +239,9 @@ st.append(table([
     ["Odległości", "liczone po drogach, z preferencją dróg utwardzonych i odcinków sprawdzonych w terenie; kierunki przejrzane ręcznie słupek po słupku"],
     ["Połączenia ze szlakami", "Prądy → Leśno Rajza (ok. 2,3 km), Łazy → Liswarciański Szlak Rowerowy (ok. 1,8 km); tabliczki do szlaków LGD z projektu TRASA: Czarno-Biały Śląsk (słupki 23, 36, 37 – 0,8–1,5 km) i Mała Panew (słupek 4 w Kaletach – 1,8 km) oraz do Szlaku Liswarciańskiego (słupki 12 i 49 w Łazach)"],
     ["Stan dróg", "ok. 18 km zmierzonych w terenie; 8 odcinków (2,2 km) średniej lub złej jakości; mapa dróg do sprawdzenia"],
+    ["Miejsca przyrodnicze", "drogowskazy do Torfowiska w Strzebiniu (słupki 3 i 24), Łąki Trzcionki (18, 34), łąki trzęślicowej w Kaletach (5), Źródła Liswarty (12, 49), "
+     "rezerwatu Góra Grojec (48) i ścieżki edukacyjnej Nadleśnictwa „Szlakiem Kropli Wody” (36, 37); tam, gdzie miejsce nie ma jeszcze oznakowania – "
+     f"tabliczki z jego nazwą bez strzałki ({NTM} szt., wykaz w wersji pełnej)"],
     ["Cele lokalne", "kościoły św. Krzyża i św. Trójcy, pomnik J. Ligonia, kapliczka w Łazach, Piekarniok, GOSiR, boisko w Strzebiniu, planowane stacje napraw rowerów (fundusz sołecki 2027; przy boisku także WC); gastronomia – przykładowo (Zagroda u Czesi, Baza, Bistro Moderno; na mapach także Beczka i Pod Pałacem w Koszęcinie, restauracje w Piasku i Sośnicy)"],
 ], [44 * mm, W - 44 * mm]))
 st.append(Spacer(1, 4))
@@ -257,7 +264,9 @@ st.append(table([
     ["5. Uzupełnienia na terenie gminy", f"{len(o_gm)} {nowe(len(o_gm))}", str(KG[0]), *map(rng, KG[2])],
     ["Etap 2 – trasy leśne i uzupełnienia", str(NOPT), str(NPL - NE1), *map(rng, E2)],
     ["Razem etap 1 i 2", f"{NPOST} ({NNEW} {nowe(NNEW)})", str(NPL), *map(rng, ALL)],
-], [52 * mm, 22 * mm, 10 * mm, (W - 84 * mm) / 3, (W - 84 * mm) / 3, (W - 84 * mm) / 3], bold_rows=(4, 7, 8)))
+] + ([[f"6. Tabliczki oznaczające miejsca przyrodnicze (bez strzałki)", f"{NTM} {nowe(NTM)}", str(NTM), *map(rng, KTM)],
+      ["Razem z tabliczkami miejsc", f"{NPOST + NTM}", str(NPL + NTM), *map(rng, ALL_TM)]] if NTM else []),
+ [52 * mm, 22 * mm, 10 * mm, (W - 84 * mm) / 3, (W - 84 * mm) / 3, (W - 84 * mm) / 3], bold_rows=(4, 7, 8) + ((10,) if NTM else ())))
 st.append(Spacer(1, 3))
 st.append(Paragraph("Założenia: tabliczka z drukiem dwustronnym 70–200 zł zależnie od wariantu; mocowanie (obejmy i śruby nierdzewne) ok. 30 zł na tabliczkę; "
                     f"nowy słupek fi 60 mm z kotwą i montażem ok. 280 zł. Naklejki węzłów ({NPOST} szt.), paski tras (ok. {NPASK} szt.) i zapasowe kółka tras do doklejania – razem ok. 0,5–1 tys. zł dodatkowo. "
@@ -416,6 +425,7 @@ MAPY = [(f"{O}/_tmp/opis.pdf", "Opis projektu i kosztorys", None),
         (f"{O}/drogowskazy_stan_drog.pdf", "Mapa 4 – stan dróg", None)]
 zloz(MAPY, f"{O}/Solectwo_Strzebin_jako_HUB_rowerowy_skrot.pdf")
 w = zloz(MAPY + [(f"{O}/paski_na_slupkach_wykaz.pdf", "Naklejki węzłów i paski tras na słupkach", None),
-                 (f"{O}/drogowskazy_katalog.pdf", "Katalog słupków i tabliczek", None)], f"{O}/Solectwo_Strzebin_jako_HUB_rowerowy.pdf")
+                 (f"{O}/drogowskazy_katalog.pdf", "Katalog słupków i tabliczek", None)]
+             + ([(f"{O}/tabliczki_miejsc.pdf", "Tabliczki oznaczające miejsca", None)] if __import__('os').path.exists(f"{O}/tabliczki_miejsc.pdf") else []), f"{O}/Solectwo_Strzebin_jako_HUB_rowerowy.pdf")
 import shutil; shutil.copy(f"{O}/_tmp/opis.pdf", f"{O}/Solectwo_Strzebin_jako_HUB_rowerowy_opis_i_kosztorys.pdf")
 print("ok", len(w.pages))

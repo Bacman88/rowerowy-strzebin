@@ -306,6 +306,41 @@ for osm_name, label, nrs in SZL_TAB:
         extra_plates.setdefault(nr, []).append(dict(name=label, km=round(km, 1), deg=round(bearing(path)), path=path,
                                                     cat="green", icon="route", poi=True, szlak=True, why="szlak LGD / dojazd do szlaku"))
         print("SZLAK", label, "-> słupek", nr, round(km, 2), "km, kier.", round(bearing(path)))
+# 4.12.2026 (Bartosz): miejsca przyrodnicze przy trasach HUB – zielone tabliczki z piktogramem drzewa („szlaki i przyroda”).
+# Cel = węzeł sieci najbliższy obiektowi (obszar chroniony / źródło / ścieżka edukacyjna), słupki wybrane wg odległości po drogach.
+OSM_ALL = osm + [f for f in json.load(open("../dane/osm_gmina.geojson"))["features"] if f["properties"].get("name")]
+from shapely.geometry import shape as _shape
+PRZYRODA = [   # (nazwa w OSM, napis na tabliczce, słupki, typ celu)
+    ("Torfowisko w Strzebiniu", "Torfowisko", [24, 3], "obszar"),
+    ("Łąka Trzcionka", "Łąka Trzcionka", [34, 18], "obszar"),
+    ("Łąka trzęślicowa w Kaletach", "Łąka trzęślicowa", [5], "obszar"),
+    ("Źródło Liswarty", "Źródło Liswarty", [49, 12], "punkt"),
+    ("Rezerwat Góra Grójec", "Rezerwat Góra Grojec", [48], "obszar"),
+    ('Dydaktyczna ścieżka pieszo-rowerowa "Szlakiem Kropli Wody"', "Szlakiem Kropli Wody", [36, 37], "linia"),
+]
+PRZYRODA_CELE = []
+for osm_name, label, nrs, typ in PRZYRODA:
+    fs = [f for f in OSM_ALL if f["properties"].get("name") == osm_name]
+    if not fs: print("UWAGA: brak", osm_name, "w danych OSM"); continue
+    from shapely.ops import transform as _tr
+    gx = _tr(lambda x, y, z=None: P(x, y), _shape(fs[0]["geometry"]))
+    if typ == "linia":   # ścieżka edukacyjna: jak szlak – najbliższy punkt samej ścieżki
+        t_ = STRtree([gx]); tnodes = {n for n, (x, y) in zip(nodes, nxy) if t_.query(Point(x, y).buffer(12), predicate="intersects").size}
+    else:
+        dd = np.array([Point(x, y).distance(gx) for x, y in nxy]); tnodes = {nodes[int(dd.argmin())]}
+    c_ = gx.representative_point() if typ != "linia" else None
+    for nr in nrs:
+        cost, paths = nx.single_source_dijkstra(G, post_node[nr], weight="c")
+        tgt = min((n for n in tnodes if n in cost), key=lambda n: cost[n], default=None)
+        if tgt is None: continue
+        path = paths[tgt]; km = sum(G[a][b]["w"] for a, b in zip(path, path[1:])) / 1000
+        extra_plates.setdefault(nr, []).append(dict(name=label, km=round(km, 1), deg=round(bearing(path)), path=path,
+                                                    cat="green", icon="tree", poi=True, przyroda=True, why="miejsce przyrodnicze"))
+        print("PRZYRODA", label, "-> słupek", nr, round(km, 2), "km, kier.", round(bearing(path)))
+    if c_ is not None:
+        lon_, lat_ = tf.transform(c_.x, c_.y, direction="INVERSE")
+        PRZYRODA_CELE.append(dict(name=label, osm=osm_name, lon=round(lon_, 6), lat=round(lat_, 6), posts=nrs))
+D["przyroda"] = PRZYRODA_CELE
 D.setdefault("pois", []).extend([{k: v for k, v in ex.items() if k != "posts"} | {"posts": ex["posts"]} for ex in EXTRA])
 
 # rebuild plates: proposed villages + kept Leśno Rajza / POI plates

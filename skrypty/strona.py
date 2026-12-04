@@ -187,7 +187,8 @@ PDFS = [("Projekt – do druku: 4 strony A4 (koncepcja, przykładowa tabliczka, 
         ("Wszystkie mapy w jednym pliku", [("A3", "A3_mapy_komplet.pdf"), ("A4", "A4_mapy_komplet.pdf")]),
         ("Wzór drogowskazu i montaż na słupku z nazwą ulicy (A4)", [("PDF", "wzor_drogowskazu_montaz.pdf")]),
         ("Katalog słupków i tabliczek", [("PDF", "drogowskazy_katalog.pdf")]),
-        ("Kółka tras – naklejki do doklejania (A4)", [("PDF", "kropki_tras_A4.pdf")])]
+        ("Kółka tras – naklejki do doklejania (A4)", [("PDF", "kropki_tras_A4.pdf")]),
+        ("Tabliczki oznaczające miejsca przyrodnicze – bez strzałki (A4)", [("PDF", "tabliczki_miejsc.pdf")])]
 for _, fs in PDFS:
     for _, fn in fs: shutil.copy(f"{O}/{fn}", f"{S}/pdf/{fn}")
 sz = lambda fn: f"{os.path.getsize(f'{S}/pdf/{fn}') / 1e6:.1f} MB".replace(".", ",")

@@ -137,7 +137,7 @@ st.append(table([["Element", "Co oznacza"],
     ["Strzałka (kształt tabliczki)", "kierunek jazdy – tabliczka sama wskazuje drogę"],
     ["Nazwa i odległość", "dokąd prowadzi droga i ile to kilometrów – liczone po drogach, a nie w linii prostej"],
     ["Kolorowe kółka z numerami", "trasy pokazowe jadące w tę stronę, w tych samych kolorach co na mapie (tu: trasa 1 do Prądów, trasy 4 i 6 do Koszęcina)"],
-    ["Kolor tabliczki", "rodzaj celu: niebieski – miejscowości, zielony – szlaki, brązowy – historia i kultura, grafitowy – infrastruktura (np. stacja napraw), "
+    ["Kolor tabliczki", "rodzaj celu: niebieski – miejscowości, zielony – szlaki i przyroda, brązowy – historia i kultura, grafitowy – infrastruktura (np. stacja napraw), "
                         "pomarańczowy – sport, czerwony – gastronomia"],
     ["Piktogram", "rower, a przy celach lokalnych symbol miejsca (kościół, boisko, stacja napraw)"]],
     [44 * mm, W - 44 * mm]))

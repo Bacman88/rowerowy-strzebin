@@ -37,6 +37,7 @@ mv $O/_tmp/S/drogowskazy_katalog.pdf $O/drogowskazy_katalog_pojedyncze.pdf
 python3 -I gaps.py $D/osm2_clean.geojson "$SV" signs_prop.json $O/drogowskazy | tail -1
 python3 paski.py
 python3 kropki.py
+python3 -I tabliczki_miejsc.py signs_prop.json $GEN $O | tail -1   # 4.12.2026: tabliczki oznaczające miejsca (bez strzałki)
 python3 -I skaluj_mapy.py
 ( cd $O && python3 -c "
 from pypdf import PdfWriter;w=PdfWriter();[w.append(f) for f in ['drogowskazy_mapa.pdf','drogowskazy_mapa_strzebin.pdf']];w.write('drogowskazy_mapy_komplet.pdf')"
